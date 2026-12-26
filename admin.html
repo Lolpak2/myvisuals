@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyVisuals — админка</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif}
+:root{--grad:linear-gradient(120deg,#9b65ff,#6c39df 55%,#c04fc4);--line:#a779ff2b;--dim:#9d93b8}
+body{min-height:100vh;background:#08060f;color:#f2eefc;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(600px at 10% 0,#6c39df55,transparent),radial-gradient(600px at 95% 90%,#c04fc433,transparent),
+ linear-gradient(#ffffff06 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#ffffff06 1px,transparent 1px) 0 0/44px 44px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:12px;max-width:1080px;margin:auto;padding:22px}
+header img{width:42px;height:42px;border-radius:12px}
+header b{font-size:19px;margin-right:auto}header b span{color:#a779ff}
+header a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:12px;border:1px solid var(--line);transition:.25s}
+header a:hover{background:#a779ff22;border-color:#a779ff}
+main{max-width:1080px;margin:auto;padding:0 22px 60px}
+.card{background:#130e22cc;border:1px solid var(--line);border-radius:22px;padding:24px;backdrop-filter:blur(14px);animation:up .5s both;transition:border-color .3s}
+.card:hover{border-color:#a779ff66}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+h2{font-size:17px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.stats b{display:block;font-size:36px;background:var(--grad);-webkit-background-clip:text;color:transparent}
+.stats small,.dim{color:var(--dim)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+input{width:100%;padding:13px 16px;border-radius:13px;border:1px solid var(--line);background:#0b0815;color:#fff;font-size:15px;outline:0;transition:.25s}
+input:focus{border-color:#a779ff;box-shadow:0 0 0 4px #a779ff22}
+button{padding:12px 18px;border-radius:13px;border:1px solid var(--line);background:#1b1430;color:#fff;font-weight:600;cursor:pointer;transition:.25s}
+button:hover{transform:translateY(-2px);border-color:#a779ff}
+button.main{background:var(--grad);border:0;box-shadow:0 8px 26px #9b65ff55}
+button.main:hover{filter:brightness(1.15);box-shadow:0 12px 34px #9b65ff88}
+button:disabled{opacity:.5;pointer-events:none}
+.seg{display:flex;background:#0b0815;border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;background:none;border:0;transform:none}.seg button.on{background:var(--grad)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.chips{display:flex;gap:8px;margin:14px 0 0}.chips input{width:90px;padding:9px 12px}.chips button{padding:9px 13px}
+#drop{display:block;text-align:center;border:2px dashed #a779ff55;border-radius:16px;padding:34px 14px;cursor:pointer;margin:14px 0;transition:.25s;word-break:break-all}
+#drop:hover,#drop.over{background:#a779ff18;border-color:#a779ff}
+#bar{height:8px;background:#0b0815;border-radius:9px;overflow:hidden;margin-bottom:14px}
+#bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+#up{width:100%}
+.scroll{overflow:auto;max-height:420px;margin-top:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #ffffff0f}
+th{color:var(--dim);font-size:13px;font-weight:500}
+tbody tr{cursor:pointer;transition:.2s}tbody tr:hover{background:#a779ff14}
+.tag{padding:4px 10px;border-radius:20px;font-size:12px;background:#a779ff26;color:#cdb4ff}
+#login{max-width:380px;margin:60px auto}#login input{margin-bottom:10px}#login button{width:100%}
+#msg{position:fixed;right:22px;bottom:22px;padding:15px 22px;border-radius:15px;background:#1d1433;border:1px solid #a779ff;box-shadow:0 12px 40px #0008;transition:.35s;opacity:0;transform:translateY(20px);pointer-events:none}
+#msg.show{opacity:1;transform:none}#msg.bad{border-color:#ff5d8f}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+</style></head><body>
+<header><img src="myvisuals-logo.jpg" alt=""><b>MyVisuals <span>Admin</span></b><a href="index.html">← На сайт</a></header>
+<main>
+<form id="login" class="card" hidden>
+  <h2>Вход для администратора</h2>
+  <input id="l" placeholder="Логин" required><input id="p" type="password" placeholder="Пароль" required>
+  <button class="main">Войти</button>
+</form>
+<div id="panel" hidden>
+  <div class="stats">
+    <div class="card"><b id="s1">0</b><small>Игроков</small></div>
+    <div class="card"><b id="s2">0</b><small>Активных подписок</small></div>
+    <div class="card"><b id="s3">0</b><small>Админов</small></div>
+  </div>
+  <div class="grid">
+    <section class="card"><h2>Выдача прав и подписки</h2>
+      <div class="seg"><button class="on" data-by="nick">По логину</button><button data-by="uid">По UID</button></div>
+      <input id="who" placeholder="Логин игрока">
+      <div class="chips"><button data-d="7">7 дн</button><button data-d="30">30 дн</button><button data-d="90">90 дн</button><button data-d="36500">Навсегда</button><input id="days" type="number" value="30" min="1"></div>
+      <div class="row"><button class="main" data-a="sub_add">Выдать подписку</button><button data-a="sub_off">Забрать подписку</button></div>
+      <div class="row"><button class="main" data-a="admin_on">Выдать админку</button><button data-a="admin_off">Снять админку</button></div>
+    </section>
+    <section class="card"><h2>Обновление клиента</h2>
+      <p class="dim" id="cur"></p>
+      <label id="drop">📦 Перетащи .jar сюда или нажми<input id="jar" type="file" accept=".jar" hidden></label>
+      <div id="bar"><i></i></div>
+      <button class="main" id="up" disabled>Залить обновление</button>
+    </section>
+  </div>
+  <section class="card"><h2>Игроки</h2>
+    <input id="find" placeholder="Поиск по логину или UID">
+    <div class="scroll"><table><thead><tr><th>UID</th><th>Логин</th><th>Роль</th><th>Подписка</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </section>
+</div>
+</main><div id="msg"></div>
+<script>
+const URL_='https://dwonbwsjdoegsqepsssy.supabase.co',KEY='sb_publishable_ct5jmZCJ7rviStLeJmiK4Q_BawCXcwj';
+const $=id=>document.getElementById(id),all=s=>document.querySelectorAll(s);
+let token=localStorage.getItem('mv_token')||sessionStorage.getItem('mv_token'),by='nick',list=[],file,timer;
+async function rpc(f,b={}){
+  const r=await fetch(URL_+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});
+  const d=await r.json();
+  if(!r.ok)throw Error(d.message||'Ошибка сервера');
+  if(d&&d.error)throw Error(d.error);
+  return d;
+}
+function say(t,bad){$('msg').textContent=t;$('msg').className='show'+(bad?' bad':'');clearTimeout(timer);timer=setTimeout(()=>$('msg').className='',4000)}
+const fail=e=>say(e.message,true);
+const active=u=>u.sub&&new Date(u.sub)>new Date();
+function draw(){
+  const q=$('find').value.toLowerCase();
+  $('tb').replaceChildren();
+  list.filter(u=>u.nick.toLowerCase().includes(q)||String(u.uid).includes(q)).forEach(u=>{
+    const tr=$('tb').insertRow();
+    const sub=!active(u)?'—':new Date(u.sub).getFullYear()>2090?'Навсегда':'до '+new Date(u.sub).toLocaleDateString('ru');
+    ['#'+String(u.uid).padStart(4,'0'),u.nick,u.admin?'Админ':'Игрок',sub].forEach((v,i)=>{
+      const e=document.createElement('span');e.textContent=v;if(i==2&&u.admin)e.className='tag';tr.insertCell().append(e)});
+    tr.onclick=()=>{$('who').value=by=='uid'?u.uid:u.nick;say('Выбран: '+u.nick)};
+  });
+}
+async function load(){
+  list=(await rpc('admin_players',{p_token:token})).list;
+  $('s1').textContent=list.length;$('s2').textContent=list.filter(active).length;$('s3').textContent=list.filter(u=>u.admin).length;
+  draw();
+  const c=await rpc('client_info');
+  $('cur').textContent=c.id?`Сейчас: ${(c.size/1048576).toFixed(2)} МБ, залита ${new Date(c.uploaded_at).toLocaleString('ru')}`:'Джарка ещё не залита';
+}
+async function start(){
+  try{
+    const ok=!!token&&await rpc('am_admin',{p_token:token});
+    $('login').hidden=ok;$('panel').hidden=!ok;
+    if(ok)await load();else if(token)say('У этого аккаунта нет админки',true);
+  }catch(e){fail(e)}
+}
+$('login').onsubmit=async e=>{
+  e.preventDefault();
+  try{token=(await rpc('login_user',{p_nick:$('l').value.trim(),p_password:$('p').value})).token;sessionStorage.setItem('mv_token',token);start()}
+  catch(e){fail(e)}
+};
+all('[data-by]').forEach(b=>b.onclick=()=>{
+  by=b.dataset.by;all('[data-by]').forEach(x=>x.classList.toggle('on',x==b));
+  $('who').value='';$('who').placeholder=by=='uid'?'UID игрока':'Логин игрока';
+});
+all('[data-d]').forEach(b=>b.onclick=()=>$('days').value=b.dataset.d);
+all('[data-a]').forEach(b=>b.onclick=async()=>{
+  const who=$('who').value.trim(),a=b.dataset.a;
+  if(!who)return say('Укажи игрока',true);
+  if(a!='sub_add'&&!confirm(b.textContent+': '+who+'?'))return;
+  try{await rpc('admin_grant',{p_token:token,p_by:by,p_who:who,p_action:a,p_days:+$('days').value||0});say('Готово ✔');await load()}
+  catch(e){fail(e)}
+});
+$('find').oninput=draw;
+function pick(f){
+  if(!f)return;
+  if(!f.name.endsWith('.jar'))return say('Нужен .jar файл',true);
+  file=f;$('drop').firstChild.textContent=`📦 ${f.name} (${(f.size/1048576).toFixed(2)} МБ)`;
+  $('up').disabled=false;$('bar').firstChild.style.width=0;
+}
+$('jar').onchange=e=>pick(e.target.files[0]);
+['dragover','dragleave','drop'].forEach(n=>$('drop').addEventListener(n,e=>{
+  e.preventDefault();$('drop').classList.toggle('over',n=='dragover');
+  if(n=='drop')pick(e.dataTransfer.files[0]);
+}));
+const b64=blob=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(blob)});
+$('up').onclick=async()=>{
+  const f=file;
+  if(!confirm('Эта джарка уйдёт всем игрокам. Залить?'))return;
+  $('up').disabled=true;
+  try{
+    const sha=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const size=400*1024,parts=Math.ceil(f.size/size);
+    const {id}=await rpc('upload_start',{p_token:token,p_sha:sha,p_size:f.size,p_parts:parts});
+    for(let n=0;n<parts;n++){
+      await rpc('upload_part',{p_token:token,p_id:id,p_n:n,p_data:await b64(f.slice(n*size,(n+1)*size))});
+      $('bar').firstChild.style.width=(n+1)/parts*100+'%';
+    }
+    await rpc('upload_finish',{p_token:token,p_id:id});
+    say('Обновление залито ✔');await load();
+  }catch(e){fail(e)}
+  $('up').disabled=false;
+};
+start();
+</script></body></html>

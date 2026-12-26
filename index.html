@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyVisuals — лучший визуальный клиент</title>
+<link rel="icon" href="myvisuals-logo.jpg">
+<script>if(localStorage.getItem('mv_token')||sessionStorage.getItem('mv_token'))document.documentElement.classList.add('authed')</script>
+<style>
+:root{--bg:#08060f;--purple:#a779ff;--text:#f7f3ff;--muted:#a9a1bd;--line:#ffffff14;--grad:linear-gradient(120deg,#9b65ff,#6c39df 55%,#c04fc4);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+::selection{background:#8b5cf688}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#4b2f86;border-radius:9px}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;background:radial-gradient(circle,#6d35d955,transparent 65%);animation:drift 18s ease-in-out infinite alternate}
+.bg i:first-child{top:-35vmax;left:5vw}
+.bg i:last-child{bottom:-35vmax;right:-15vw;background:radial-gradient(circle,#c0409f33,transparent 65%);animation-delay:-9s}
+.bg:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 70%);mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 70%)}
+.wrap{width:min(1180px,calc(100% - 44px));margin:auto}
+.top{position:sticky;top:0;z-index:10;border-bottom:1px solid transparent;transition:.3s}
+.top.scrolled{background:#08060fcc;backdrop-filter:blur(18px);border-color:var(--line)}
+.nav{height:80px;display:flex;align-items:center;justify-content:space-between;transition:height .3s}
+.scrolled .nav{height:66px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:20px;letter-spacing:-.5px}
+.logo{width:42px;height:42px;border-radius:13px;box-shadow:0 0 22px #8b5cf666;transition:transform .4s var(--ease)}
+.brand:hover .logo{transform:rotate(-8deg) scale(1.08)}
+.links{display:flex;gap:34px;font-size:14px;font-weight:600;color:var(--muted)}
+.links a{position:relative;transition:color .2s}
+.links a:after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:2px;border-radius:2px;background:var(--grad);transform:scaleX(0);transition:transform .3s var(--ease)}
+.links a:hover{color:#fff}.links a:hover:after{transform:none}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 22px;border-radius:14px;border:1px solid var(--line);background:#ffffff0a;font-weight:700;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.btn:hover{transform:translateY(-3px);border-color:#a779ff77}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+.primary{border:0;background:var(--grad);box-shadow:0 10px 30px #7c3aed55}
+.primary:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);transition:left .6s}
+.primary:hover:after{left:130%}
+.hero{display:grid;grid-template-columns:.9fr 1.1fr;gap:54px;align-items:center;min-height:calc(100vh - 80px);padding:40px 0 70px}
+.authed .hero-copy>*{animation:up .8s var(--ease) both}
+.authed .hero-copy>:nth-child(2){animation-delay:.08s}
+.authed .hero-copy>:nth-child(3){animation-delay:.16s}
+.authed .hero-copy>:nth-child(4){animation-delay:.24s}
+.authed .stage{animation:up 1s .2s var(--ease) both}
+.badge{display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border-radius:99px;border:1px solid #a779ff40;background:#a779ff12;color:#dccbff;font-size:13px;font-weight:650}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#c9a9ff;box-shadow:0 0 12px #c9a9ff;animation:blink 1.8s infinite}
+h1{margin:22px 0;font-size:clamp(42px,5.6vw,72px);line-height:1.03;letter-spacing:-.055em}
+h1 em{font-style:normal;background:linear-gradient(90deg,#a779ff,#ec6ad0,#d3baff,#a779ff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+.hero-copy p{max-width:460px;margin:0 0 30px;color:var(--muted);font-size:17px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.stage{position:relative}
+.stage:before{content:"";position:absolute;inset:8%;background:var(--grad);filter:blur(80px);opacity:.35;animation:glow 5s ease-in-out infinite alternate}
+.hero-visual{position:relative;aspect-ratio:16/11;border-radius:28px;overflow:hidden;border:1px solid #b492ff3b;background:#191427;box-shadow:0 30px 80px #000a;transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.world{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:clip-path .8s var(--ease),transform 1.2s var(--ease)}
+.hero-visual:hover .world{transform:scale(1.05)}
+.off{clip-path:inset(0 100% 0 0)}
+.plain .off{clip-path:inset(0)}
+.hero-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0d0a18e6,transparent 48%);pointer-events:none}
+.state{position:absolute;z-index:2;top:18px;left:18px;padding:7px 14px;border-radius:12px;background:#100e18aa;border:1px solid #ffffff24;backdrop-filter:blur(12px);font-size:13px;font-weight:650}
+.state:before{content:"";display:inline-block;width:8px;height:8px;margin-right:9px;border-radius:50%;background:#91f0b0;box-shadow:0 0 10px #91f0b0}
+.plain .state:before{background:#8a839f;box-shadow:none}
+.caption{position:absolute;z-index:2;left:24px;right:24px;bottom:20px;display:flex;justify-content:space-between;align-items:flex-end}
+.caption small{display:block;color:#d1c7e4}.caption strong{font-size:22px}
+.caption img{width:62px;height:62px;border-radius:17px;box-shadow:0 0 26px #a779ff88;animation:bob 4s ease-in-out infinite}
+.arrow{position:absolute;z-index:3;top:50%;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff30;background:#100e1899;backdrop-filter:blur(10px);transition:.25s var(--ease)}
+.arrow:hover{background:var(--grad);transform:scale(1.12);box-shadow:0 0 24px #8b5cf6aa}
+.prev{left:14px}.next{right:14px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.section{padding:80px 0}
+.head{text-align:center;margin-bottom:42px}
+h2{margin:0 0 10px;font-size:clamp(30px,4vw,46px);line-height:1.15;letter-spacing:-.045em}
+.head p{margin:0;color:var(--muted)}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.showcase{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{position:relative;overflow:hidden;padding:30px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(150deg,#17132799,#0f0c1a)}
+.card:before{content:"";position:absolute;inset:0;background:radial-gradient(360px circle at var(--x,50%) var(--y,50%),#9b65ff2e,transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover{transform:translateY(-7px);border-color:#a779ff66;box-shadow:0 20px 50px #5b21b633}
+.card:hover:before{opacity:1}
+.card h3{margin:0 0 8px;font-size:19px}.card p{margin:0;color:var(--muted);font-size:14px}
+.icon{width:48px;height:48px;margin-bottom:20px;display:grid;place-items:center;border-radius:15px;background:#a779ff1c;color:#d2baff;transition:.35s var(--ease)}
+.card:hover .icon{background:var(--grad);color:#fff;transform:rotate(-6deg) scale(1.08)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chips span{padding:6px 12px;border-radius:10px;border:1px solid #a779ff2d;background:#a779ff12;color:#d9c8fb;font-size:12px}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:38px 40px;margin-bottom:80px;border-radius:26px;border:1px solid #a779ff3b;background:linear-gradient(115deg,#2a1a52,#14101f 55%,#2a1538)}
+.cta h2{font-size:26px;margin:0}.cta p{margin:4px 0 0;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:13px}
+.reveal{opacity:0;translate:0 34px;transition:opacity .8s var(--ease) var(--d,0s),translate .8s var(--ease) var(--d,0s),transform .35s var(--ease),border-color .35s,box-shadow .35s}
+.reveal.show{opacity:1;translate:0 0}
+
+html:not(.authed) body{overflow:hidden}
+html.authed #gate{display:none}
+#gate{position:fixed;inset:0;z-index:100;overflow:auto;display:flex;padding:20px;background:#08060fe6}
+.box{margin:auto;width:min(920px,100%);display:grid;grid-template-columns:1fr 1fr;border-radius:30px;overflow:hidden;border:1px solid #a779ff40;background:#110e1c;box-shadow:0 40px 120px #000b,0 0 90px #7b42f640;animation:pop .7s var(--ease)}
+.art{position:relative;min-height:580px;background:#191427 url(myvisuals-world.png) center/cover}
+.art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0d0a18f5,#0d0a1822 60%,#3b1d7055)}
+.art div{position:absolute;z-index:1;left:32px;right:32px;bottom:32px}
+.art img{width:68px;height:68px;border-radius:19px;box-shadow:0 0 34px #a779ff99;animation:bob 4s ease-in-out infinite}
+.art h2{margin:18px 0 8px;font-size:36px}.art p{margin:0;color:#cfc4e6;font-size:14px}
+.form{display:flex;flex-direction:column;justify-content:center;gap:13px;padding:38px}
+.switch{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:15px;background:#0008}
+.switch:before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:var(--grad);transition:transform .4s var(--ease)}
+.switch.login:before{transform:translateX(100%)}
+.switch button{position:relative;border:0;background:none;padding:10px;font-size:14px;font-weight:700}
+.form h1{margin:10px 0 0;font-size:29px}
+.form>p{margin:-10px 0 4px;color:var(--muted);font-size:14px}
+.field{position:relative}
+input:not([type=checkbox]){width:100%;height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:#0007;color:#fff;font:inherit;font-size:15px;outline:none;transition:.25s}
+input:not([type=checkbox]):focus{border-color:var(--purple);box-shadow:0 0 0 4px #a779ff30}
+.eye{position:absolute;right:8px;top:11px;height:30px;padding:0 10px;border:0;border-radius:9px;background:#ffffff10;color:#c5b5e4;font-size:12px}
+.remember{display:flex;align-items:center;gap:9px;color:#c5bdd6;font-size:13px;cursor:pointer}
+.remember input{width:17px;height:17px;accent-color:#9b65ff}
+.msg{min-height:20px;color:#fb7185;font-size:13px}
+.msg:not(:empty){animation:shake .4s}
+.msg.ok{color:#86efac;animation:none}
+
+dialog{width:min(410px,calc(100% - 24px));padding:24px;border-radius:28px;border:1px solid #a779ff55;background:linear-gradient(150deg,#1b1630,#0e0c17);color:var(--text);box-shadow:0 30px 90px #000a,0 0 70px #7b42f644}
+dialog[open]{animation:pop .4s var(--ease)}
+dialog::backdrop{background:#05030acc;backdrop-filter:blur(9px)}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.close{border:0;background:none;color:var(--muted);font-size:20px}
+.pcard{position:relative;overflow:hidden;padding:22px;border-radius:22px;border:1px solid #ffffff30;background:linear-gradient(135deg,#6c39df,#3a1d78 50%,#8a2f83);transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out;box-shadow:0 18px 40px #4c1d9566}
+.pcard:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(220px circle at var(--x,80%) var(--y,10%),#ffffff55,transparent 60%),linear-gradient(115deg,transparent 35%,#67e8f933 45%,#f9a8d433 55%,transparent 65%);background-size:100%,250% 100%;animation:holo 5s linear infinite;mix-blend-mode:screen}
+.who{display:flex;align-items:center;gap:14px}
+.who canvas{width:64px;height:64px;border-radius:16px;image-rendering:pixelated;box-shadow:0 8px 20px #0006}
+.who b{display:block;font-size:23px;line-height:1.3}.who small{color:#ddd0ff}
+.uid{position:relative;z-index:1;display:block;margin:20px 0 0;padding:0;border:0;background:none;text-align:left}
+.uid small{display:block;font-size:11px;color:#ddd0ff}
+.uid b{font:800 36px/1.2 ui-monospace,Consolas,monospace;letter-spacing:3px}
+.rows{margin:16px 0}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.rows b{color:#fff;text-align:right}
+#passForm{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+dialog>.btn,#passForm .btn{width:100%}
+#resetBtn{margin-bottom:10px}
+
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.95)}}
+@keyframes drift{to{transform:translate(12vw,8vh) scale(1.2)}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes holo{from{background-position:0 0,150% 0}to{background-position:0 0,-100% 0}}
+@keyframes glow{to{opacity:.55;transform:scale(1.06)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media(max-width:900px){.hero{grid-template-columns:1fr;min-height:0;padding-top:30px}.features{grid-template-columns:1fr}}
+@media(max-width:700px){.box{grid-template-columns:1fr;max-width:420px}.art,.links{display:none}.form{padding:28px 22px}.showcase{grid-template-columns:1fr}.cta{flex-direction:column;align-items:flex-start;padding:28px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i></div>
+
+<div id="gate">
+  <div class="box">
+    <div class="art"><div><img src="myvisuals-logo.jpg" alt=""><h2>Твой мир.<br>Твои правила.</h2><p>Один аккаунт для сайта и лаунчера MyVisuals</p></div></div>
+    <form class="form" id="authForm" novalidate>
+      <div class="switch" id="switch"><button type="button" id="tabReg">Регистрация</button><button type="button" id="tabLogin">Вход</button></div>
+      <h1 id="authTitle"></h1>
+      <p id="authSub"></p>
+      <div class="field"><input id="login" maxlength="16" placeholder="Логин" autocomplete="username" spellcheck="false"></div>
+      <div class="field"><input id="pass" type="password" maxlength="64" placeholder="Пароль"><button type="button" class="eye" id="eye">Показать</button></div>
+      <div class="field" id="repeat"><input id="pass2" type="password" maxlength="64" placeholder="Повтори пароль" autocomplete="new-password"></div>
+      <label class="remember"><input type="checkbox" id="remember" checked> Запомнить меня</label>
+      <div class="msg" id="authError" role="alert"></div>
+      <button class="btn primary" id="submitBtn"></button>
+    </form>
+  </div>
+</div>
+
+<div id="site">
+<header class="top" id="header"><div class="wrap nav"><a class="brand" href="#top"><img class="logo" src="myvisuals-logo.jpg" alt="">MyVisuals</a><nav class="links"><a href="#features">Возможности</a><a href="#visuals">Визуал</a></nav><button class="btn primary" id="accountBtn">Профиль</button></div></header>
+<main id="top">
+<section class="hero wrap">
+  <div class="hero-copy">
+    <div class="badge">v 2.4.0 · Visual update</div>
+    <h1>Мы не просто клиент.<br><em>Мы — MyVisuals.</em></h1>
+    <p>Лучший визуальный клиент для тех, кто хочет настроить Minecraft под себя. Чистая картинка, приятные детали и всё нужное под рукой.</p>
+    <div class="actions"><a class="btn primary" href="#features">Исследовать клиент →</a><a class="btn" href="#visuals">Посмотреть визуал</a></div>
+  </div>
+  <div class="stage">
+    <div class="hero-visual" id="visual">
+      <img class="world" src="myvisuals-world.png" alt="С визуалами">
+      <img class="world off" id="off" src="myvisuals-off.png" alt="Без визуалов">
+      <span class="state" id="state">С визуалами</span>
+      <button class="arrow prev" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="arrow next" aria-label="Вперёд"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="caption"><div><small>Погрузись в атмосферу</small><strong>Твой мир. Твои правила.</strong></div><img src="myvisuals-logo.jpg" alt=""></div>
+    </div>
+  </div>
+</section>
+<section class="section wrap" id="features">
+  <div class="head reveal"><h2>Всё выглядит по-твоему</h2><p>Инструменты, которые делают игру удобнее и красивее.</p></div>
+  <div class="features">
+    <article class="card reveal"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg></div><h3>Настройка визуала</h3><p>Цвета, эффекты и интерфейс под твой личный стиль.</p></article>
+    <article class="card reveal" style="--d:.1s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></div><h3>Удобный интерфейс</h3><p>Нужные настройки рядом, без лишних окон и сложных меню.</p></article>
+    <article class="card reveal" style="--d:.2s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-13h-7z"/></svg></div><h3>Плавная игра</h3><p>Лёгкий интерфейс и настройки для комфортного игрового процесса.</p></article>
+  </div>
+</section>
+<section class="section wrap" id="visuals">
+  <div class="head reveal"><h2>Твой клиент — твои правила</h2><p>Продуманные мелочи превращают игру в личное пространство.</p></div>
+  <div class="showcase">
+    <article class="card reveal"><h3>Настрой атмосферу</h3><p>Выбери настроение мира и собери идеальный визуальный образ.</p><div class="chips"><span>Мягкие оттенки</span><span>Тонкая настройка</span><span>Личный стиль</span></div></article>
+    <article class="card reveal" style="--d:.1s"><h3>Комфорт в деталях</h3><p>Меньше отвлекающего, больше внимания игре и красивым моментам.</p><div class="chips"><span>Чистый HUD</span><span>Удобное меню</span><span>Плавные эффекты</span></div></article>
+  </div>
+</section>
+<section class="wrap cta reveal"><div><h2>Открой Minecraft по-новому</h2><p>MyVisuals: визуал становится частью игры.</p></div><a class="btn primary" href="#top">Наверх ↑</a></section>
+</main>
+<footer><div class="wrap">© 2026 MyVisuals</div></footer>
+</div>
+
+<dialog id="modal">
+  <div class="dhead"><b>Профиль</b><button class="close" id="closeBtn">✕</button></div>
+  <div class="pcard" id="pcard">
+    <div class="who"><canvas id="head" width="8" height="8"></canvas><div><b id="profileNick"></b><small>Игрок MyVisuals</small></div></div>
+    <button class="uid" id="uidBtn" title="Скопировать UID"><small id="uidHint">UID · нажми, чтобы скопировать</small><b id="profileUid">…</b></button>
+  </div>
+  <div class="rows">
+    <div>Дата регистрации<b id="regDate">…</b></div>
+    <div>Время регистрации<b id="regTime">…</b></div>
+    <div>С нами<b id="since">…</b></div>
+  </div>
+  <button class="btn" id="resetBtn">Сбросить пароль</button>
+  <form id="passForm" hidden>
+    <input id="oldPass" type="password" maxlength="64" placeholder="Старый пароль" autocomplete="current-password">
+    <input id="newPass" type="password" maxlength="64" placeholder="Новый пароль" autocomplete="new-password">
+    <input id="newPass2" type="password" maxlength="64" placeholder="Повтори новый пароль" autocomplete="new-password">
+    <button class="btn primary" id="passBtn">Сохранить новый пароль</button>
+  </form>
+  <div class="msg" id="passMsg"></div>
+  <button class="btn" id="logoutBtn">Выйти из аккаунта</button>
+</dialog>
+
+<script>
+const SUPABASE_URL='https://dwonbwsjdoegsqepsssy.supabase.co';
+const SUPABASE_KEY='sb_publishable_ct5jmZCJ7rviStLeJmiK4Q_BawCXcwj';
+const $=id=>document.getElementById(id);
+const all=s=>document.querySelectorAll(s);
+const root=document.documentElement;
+let register=true,token=null,profile=null;
+
+// анимации
+const observer=new IntersectionObserver(list=>list.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('show');observer.unobserve(e.target)}
+}),{threshold:.12});
+addEventListener('scroll',()=>$('header').classList.toggle('scrolled',scrollY>20),{passive:true});
+function follow(el,tilt){
+  el.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse')return;
+    const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    el.style.setProperty('--x',x+'px');
+    el.style.setProperty('--y',y+'px');
+    el.style.setProperty('--ry',(x/r.width-.5)*tilt+'deg');
+    el.style.setProperty('--rx',(.5-y/r.height)*tilt+'deg');
+  });
+  el.addEventListener('pointerleave',()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')});
+}
+all('.card').forEach(c=>follow(c,0));
+follow($('visual'),6);
+follow($('pcard'),16);
+
+// с визуалами / без
+let missing=$('off').complete&&!$('off').naturalWidth;
+$('off').onerror=()=>{missing=true;$('off').hidden=true};
+if(missing)$('off').hidden=true;
+all('.arrow').forEach(b=>b.onclick=()=>{
+  const plain=$('visual').classList.toggle('plain');
+  $('state').textContent=!plain?'С визуалами':missing?'Нет файла myvisuals-off.png':'Без визуалов';
+});
+
+// аккаунты
+async function rpc(fn,params){
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(params),signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}
+
+function setMode(value){
+  register=value;
+  $('switch').classList.toggle('login',!value);
+  $('authTitle').textContent=value?'Создай аккаунт':'С возвращением';
+  $('authSub').textContent=value?'Регистрация займёт меньше минуты':'Войди, чтобы продолжить';
+  $('submitBtn').textContent=value?'Зарегистрироваться':'Войти';
+  $('pass').autocomplete=value?'new-password':'current-password';
+  $('repeat').hidden=!value;
+  $('authError').textContent='';
+}
+
+function drawHead(nick){
+  let h=0;
+  for(const ch of nick)h=(h*31+ch.charCodeAt(0))>>>0;
+  const g=$('head').getContext('2d');
+  const paint=(color,x,y,w,hh)=>{g.fillStyle=color;g.fillRect(x,y,w,hh)};
+  paint(`hsl(${22+h%14},55%,${48+(h>>4)%25}%)`,0,0,8,8);
+  paint(`hsl(${(h>>8)%360},45%,28%)`,0,0,8,2);
+  paint('#fff',1,4,2,1);paint('#fff',5,4,2,1);
+  paint(`hsl(${(h>>16)%360},75%,45%)`,2,4,1,1);
+  paint(`hsl(${(h>>16)%360},75%,45%)`,5,4,1,1);
+  paint('#0005',3,6,2,1);
+}
+
+function enter(nick){
+  root.classList.add('authed');
+  $('site').inert=false;
+  $('profileNick').textContent=nick;
+  drawHead(nick);
+  all('.reveal:not(.show)').forEach(el=>observer.observe(el));
+}
+
+function leave(){
+  token=profile=null;
+  for(const s of [localStorage,sessionStorage]){s.removeItem('mv_token');s.removeItem('mv_nick')}
+  $('modal').close();
+  root.classList.remove('authed');
+  $('site').inert=true;
+  scrollTo(0,0);
+}
+
+function left(ms){
+  const m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor(m/60)%24;
+  return (d?d+' д ':'')+(d||h?h+' ч ':'')+m%60+' мин';
+}
+
+function tick(){
+  if(!profile)return;
+  $('since').textContent=left(Math.max(0,Date.now()-new Date(profile.created_at)));
+  const wait=profile.next_change?new Date(profile.next_change)-Date.now():0;
+  $('resetBtn').disabled=wait>0;
+  $('resetBtn').textContent=wait>0?'Сброс пароля через '+left(wait+59999):'Сбросить пароль';
+  if(wait>0)$('passForm').hidden=true;
+}
+setInterval(tick,1000);
+
+async function loadProfile(){
+  const current=token;
+  profile=null;
+  $('resetBtn').disabled=true;
+  for(const id of ['profileUid','regDate','regTime','since'])$(id).textContent='…';
+  try{
+    const data=await rpc('my_profile',{p_token:current});
+    if(current!==token)return;
+    if(!data){leave();setMode(false);return}
+    profile=data;
+    const date=new Date(data.created_at);
+    $('profileUid').textContent='#'+String(data.uid).padStart(4,'0');
+    $('regDate').textContent=date.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+    $('regTime').textContent=date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    tick();
+  }catch{
+    $('passMsg').textContent='Не удалось загрузить профиль. Проверь SQL и интернет';
+  }
+}
+
+$('tabReg').onclick=()=>setMode(true);
+$('tabLogin').onclick=()=>setMode(false);
+$('login').oninput=()=>$('login').value=$('login').value.replace(/[^A-Za-z0-9_]/g,'');
+$('eye').onclick=()=>{
+  const show=$('pass').type==='password';
+  $('pass').type=$('pass2').type=show?'text':'password';
+  $('eye').textContent=show?'Скрыть':'Показать';
+};
+
+$('authForm').onsubmit=async e=>{
+  e.preventDefault();
+  if($('submitBtn').disabled)return;
+  const nick=$('login').value,password=$('pass').value,isNew=register;
+  const fail=text=>$('authError').textContent=text;
+  if(nick.length<3)return fail('Логин: минимум 3 символа (латиница, цифры, _)');
+  if(password.length<6)return fail('Пароль: минимум 6 символов');
+  if(isNew&&password!==$('pass2').value)return fail('Пароли не совпадают');
+  fail('');
+  $('submitBtn').disabled=true;
+  $('submitBtn').textContent='Подключение…';
+  try{
+    const result=await rpc(isNew?'register_user':'login_user',{p_nick:nick,p_password:password});
+    setMode(isNew);
+    if(!result.token)return fail(result.error||'Не получилось войти');
+    const s=$('remember').checked?localStorage:sessionStorage;
+    s.setItem('mv_token',token=result.token);
+    s.setItem('mv_nick',result.nick);
+    $('authForm').reset();
+    enter(result.nick);
+  }catch{
+    setMode(isNew);
+    fail('Не получилось связаться с сервером');
+  }finally{$('submitBtn').disabled=false}
+};
+
+$('accountBtn').onclick=()=>{
+  $('passForm').reset();
+  $('passForm').hidden=true;
+  $('passMsg').textContent='';
+  $('passMsg').className='msg';
+  $('modal').showModal();
+  loadProfile();
+};
+$('closeBtn').onclick=()=>$('modal').close();
+$('resetBtn').onclick=()=>$('passForm').hidden=!$('passForm').hidden;
+
+$('uidBtn').onclick=async()=>{
+  if(!profile)return;
+  try{
+    await navigator.clipboard.writeText(profile.uid);
+    $('uidHint').textContent='UID скопирован ✓';
+  }catch{$('uidHint').textContent='Не получилось скопировать'}
+  setTimeout(()=>$('uidHint').textContent='UID · нажми, чтобы скопировать',1500);
+};
+
+$('passForm').onsubmit=async e=>{
+  e.preventDefault();
+  if($('passBtn').disabled)return;
+  const say=(text,ok)=>{$('passMsg').textContent=text;$('passMsg').className=ok?'msg ok':'msg'};
+  const oldPass=$('oldPass').value,newPass=$('newPass').value;
+  if(!oldPass)return say('Введи старый пароль');
+  if(newPass.length<6)return say('Новый пароль: минимум 6 символов');
+  if(newPass!==$('newPass2').value)return say('Новые пароли не совпадают');
+  $('passBtn').disabled=true;
+  say('');
+  try{
+    const result=await rpc('change_password',{p_token:token,p_old:oldPass,p_new:newPass});
+    if(!result.ok)return say(result.error||'Не получилось');
+    $('passForm').reset();
+    $('passForm').hidden=true;
+    say('Пароль изменён',true);
+    await loadProfile();
+  }catch{say('Не получилось связаться с сервером')}
+  finally{$('passBtn').disabled=false}
+};
+
+$('logoutBtn').onclick=()=>{
+  const old=token;
+  leave();
+  setMode(false);
+  rpc('logout_user',{p_token:old}).catch(()=>{});
+};
+
+setMode(true);
+const saved=localStorage.getItem('mv_token')?localStorage:sessionStorage;
+token=saved.getItem('mv_token');
+if(token){
+  enter(saved.getItem('mv_nick')||'Игрок');
+  rpc('check_session',{p_token:token}).then(result=>{
+    if(result.nick)enter(result.nick);
+    else{leave();setMode(false)}
+  }).catch(()=>{});
+}else $('site').inert=true;
+</script>
+<script id="mv-extra">
+(()=>{
+const find=t=>[...document.querySelectorAll('a,button')].find(e=>e.textContent.includes(t));
+const link=(like,text,href)=>{const a=document.createElement('a');a.className=like?like.className:'';a.textContent=text;a.href=href;a.style.textDecoration='none';return a};
+const main=find('Исследовать клиент');
+const dl=link(main,'Скачать лаунчер ↓','https://github.com/'+location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]+'/releases/latest/download/MyVisualClient.exe');dl.download='';
+if(main)main.before(dl);else document.body.append(dl);
+let last,adm;
+setInterval(async()=>{
+  const t=localStorage.getItem('mv_token')||sessionStorage.getItem('mv_token');
+  if(t===last)return;last=t;
+  if(adm){adm.remove();adm=null}
+  if(!t)return;
+  const r=await fetch('https://dwonbwsjdoegsqepsssy.supabase.co/rest/v1/rpc/am_admin',{method:'POST',headers:{apikey:'sb_publishable_ct5jmZCJ7rviStLeJmiK4Q_BawCXcwj','Content-Type':'application/json'},body:JSON.stringify({p_token:t})});
+  if(await r.json()!==true||t!==last||adm)return;
+  const prof=find('Профиль');
+  adm=link(prof,'⚙ Админка','admin.html');
+  if(prof)prof.before(adm);else document.body.append(adm);
+},1000);
+})();
+</script>
+<style id="mv-status-css">
+.mv-sub{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;color:#fff;background:#00000040;border:1px solid #ffffff33}
+.mv-sub.pro{color:#2a1700;background:linear-gradient(120deg,#ffe08a,#ffb347);border:0;box-shadow:0 4px 18px #ffb34766}
+</style>
+<script id="mv-status">
+(()=>{
+const api=(f,b)=>fetch('https://dwonbwsjdoegsqepsssy.supabase.co/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:'sb_publishable_ct5jmZCJ7rviStLeJmiK4Q_BawCXcwj','Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw 0;return r.json()});
+const info=s=>{
+  const until=s.sub?new Date(s.sub):null,pro=until&&until>new Date(),p=s.play||0;
+  return {pro,sub:!pro?'Free версия':until.getFullYear()>2090?'★ Навсегда':'★ до '+until.toLocaleDateString('ru'),
+    time:'⏱ В игре: '+(p>=3600?Math.floor(p/3600)+' ч ':'')+Math.floor(p%3600/60)+' мин'};
+};
+let role,badge,played,shown=false;
+setInterval(async()=>{
+  if(!document.querySelector('dialog[open]')){shown=false;return}
+  if(shown)return;
+  role=role||[...document.querySelectorAll('dialog *')].find(e=>!e.children.length&&e.textContent.trim()==='Игрок MyVisuals');
+  const t=localStorage.getItem('mv_token')||sessionStorage.getItem('mv_token');
+  if(!role||!t)return;
+  shown=true;
+  if(!badge){
+    const box=document.createElement('div');badge=document.createElement('span');played=document.createElement('div');
+    played.style.cssText='margin-top:6px;font-size:12px;opacity:.85';
+    box.append(badge,played);role.after(box);
+  }
+  badge.className='mv-sub';badge.textContent='…';played.textContent='';
+  try{
+    const s=await api('my_status',{p_token:t}),i=info(s);
+    role.textContent=s.admin?'Администратор MyVisuals':'Игрок MyVisuals';
+    badge.className=i.pro?'mv-sub pro':'mv-sub';badge.textContent=i.sub;played.textContent=i.time;
+  }catch(e){badge.textContent='Статус недоступен'}
+},200);
+})();
+</script>
+</body>
+</html>
