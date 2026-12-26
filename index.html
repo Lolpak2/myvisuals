@@ -502,5 +502,27 @@ setInterval(async()=>{
 },200);
 })();
 </script>
+<script id="mv-delete">
+(()=>{
+const out=[...document.querySelectorAll('dialog button')].find(b=>b.textContent.trim()==='Выйти из аккаунта');
+if(!out)return;
+const box=document.createElement('div');
+box.innerHTML='<button type="button" style="width:100%;margin-top:10px;padding:12px;border-radius:13px;background:none;border:1px solid #ff5d8f66;color:#ff7ba5;cursor:pointer">Удалить аккаунт</button><form hidden style="margin-top:10px"><p style="font-size:13px;color:#ff9dbb">Аккаунт, подписка и время в игре удалятся навсегда. Введи пароль:</p><input type="password" required placeholder="Пароль" style="width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border-radius:13px;border:1px solid #ff5d8f66;background:#0b0815;color:#fff"><button style="width:100%;padding:12px;border-radius:13px;border:0;background:#d92d62;color:#fff;font-weight:700;cursor:pointer">Да, удалить навсегда</button><p style="color:#ff7ba5;font-size:13px"></p></form>';
+out.after(box);
+const toggle=box.querySelector('button'),form=box.querySelector('form'),input=form.querySelector('input'),error=form.querySelector('p:last-child');
+toggle.onclick=()=>{form.hidden=!form.hidden;input.value='';error.textContent=''};
+form.onsubmit=async e=>{
+  e.preventDefault();
+  const t=localStorage.getItem('mv_token')||sessionStorage.getItem('mv_token');
+  try{
+    const r=await fetch('https://dwonbwsjdoegsqepsssy.supabase.co/rest/v1/rpc/delete_account',{method:'POST',headers:{apikey:'sb_publishable_ct5jmZCJ7rviStLeJmiK4Q_BawCXcwj','Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_password:input.value})});
+    const d=await r.json();
+    if(!r.ok||d.error){error.textContent=d.error||'Ошибка сервера';return}
+    [localStorage,sessionStorage].forEach(s=>{s.removeItem('mv_token');s.removeItem('mv_nick')});
+    location.reload();
+  }catch(x){error.textContent='Нет связи с сервером'}
+};
+})();
+</script>
 </body>
 </html>
