@@ -184,4 +184,21 @@ document.getElementById('setuid').onclick=async()=>{
   }catch(e){fail(e)}
 };
 </script>
+<script id="mv-admin-delete">
+(()=>{
+const btn=document.createElement('button');
+btn.textContent='🗑 Удалить аккаунт';
+btn.style.cssText='width:100%;margin-top:10px;color:#ff7ba5;border-color:#ff5d8f66';
+document.getElementById('setuid').parentElement.after(btn);
+btn.onclick=async()=>{
+  const who=$('who').value.trim();
+  if(!who)return say('Укажи игрока',true);
+  if(!confirm('Удалить аккаунт '+who+' навсегда? Вернуть будет нельзя.'))return;
+  try{
+    await rpc('admin_delete',{p_token:token,p_by:by,p_who:who});
+    $('who').value='';say('Аккаунт удалён ✔');await load();
+  }catch(e){fail(e)}
+};
+})();
+</script>
 </body></html>
