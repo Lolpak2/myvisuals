@@ -70,6 +70,7 @@ tbody tr{cursor:pointer;transition:.2s}tbody tr:hover{background:#a779ff14}
       <div class="chips"><button data-d="7">7 дн</button><button data-d="30">30 дн</button><button data-d="90">90 дн</button><button data-d="36500">Навсегда</button><input id="days" type="number" value="30" min="1"></div>
       <div class="row"><button class="main" data-a="sub_add">Выдать подписку</button><button data-a="sub_off">Забрать подписку</button></div>
       <div class="row"><button class="main" data-a="admin_on">Выдать админку</button><button data-a="admin_off">Снять админку</button></div>
+      <div class="row"><input id="newuid" type="number" min="1" placeholder="Новый UID"><button class="main" id="setuid">Сменить UID</button></div>
     </section>
     <section class="card"><h2>Обновление клиента</h2>
       <p class="dim" id="cur"></p>
@@ -171,4 +172,16 @@ $('up').onclick=async()=>{
   $('up').disabled=false;
 };
 start();
-</script></body></html>
+</script><script>
+document.getElementById('setuid').onclick=async()=>{
+  const who=$('who').value.trim(),n=+$('newuid').value;
+  if(!who||!n)return say('Укажи игрока и новый UID',true);
+  if(!confirm('Сменить UID у '+who+' на '+n+'?'))return;
+  try{
+    await rpc('admin_set_uid',{p_token:token,p_by:by,p_who:who,p_new:n});
+    if(by=='uid')$('who').value=n;
+    $('newuid').value='';say('UID изменён ✔');await load();
+  }catch(e){fail(e)}
+};
+</script>
+</body></html>
