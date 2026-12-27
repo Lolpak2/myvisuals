@@ -3136,5 +3136,289 @@ if (token) {
     });
 }
 </script>
+<!-- MYVISUALS HEADER PROFILE START -->
+<style>
+  #accountBtn.header-account {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-width: 158px;
+    max-width: 230px;
+    min-height: 48px;
+    padding: 6px 11px 6px 7px;
+    border: 1px solid #ffffff19;
+    border-radius: 13px;
+    background: #181321;
+    box-shadow: none;
+    text-align: left;
+    transition: background .2s, border-color .2s, transform .2s;
+  }
+
+  #accountBtn.header-account::after {
+    display: none;
+  }
+
+  #accountBtn.header-account:hover {
+    border-color: #a779ff70;
+    background: #21192d;
+    box-shadow: none;
+    transform: translateY(-1px);
+  }
+
+  #accountBtn .header-account-avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 33px;
+    height: 33px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #302044;
+    border: 1px solid #b394ff38;
+  }
+
+  #accountBtn .header-account-avatar canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  #accountBtn .header-account-info {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  #accountBtn .header-account-name {
+    overflow: hidden;
+    color: #f7f3ff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #accountBtn .header-account-uid {
+    overflow: hidden;
+    color: #ae9bc6;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #accountBtn .header-account-arrow {
+    flex: none;
+    margin-left: 2px;
+    color: #9e91af;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  @media (max-width: 460px) {
+    #accountBtn.header-account {
+      min-width: 0;
+      max-width: 150px;
+      min-height: 42px;
+      gap: 7px;
+      padding: 4px 7px 4px 5px;
+    }
+
+    #accountBtn .header-account-avatar {
+      width: 30px;
+      height: 30px;
+    }
+
+    #accountBtn .header-account-name {
+      font-size: 12px;
+    }
+
+    #accountBtn .header-account-uid {
+      font-size: 10px;
+    }
+
+    #accountBtn .header-account-arrow {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+(() => {
+  const button = document.getElementById("accountBtn");
+  if (!button) return;
+
+  const apiUrl =
+    "https://dwonbwsjdoegsqepsssy.supabase.co/rest/v1/rpc/my_profile";
+  const apiKey = "sb_publishable_ct5jmZCJ7rviStLeJmiK4Q_BawCXcwj";
+
+  button.classList.add("header-account");
+  button.setAttribute("aria-label", "Открыть профиль");
+
+  // Создаём элементы без вставки имени пользователя через HTML.
+  const avatar = document.createElement("span");
+  avatar.className = "header-account-avatar";
+  avatar.setAttribute("aria-hidden", "true");
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 8;
+  canvas.height = 8;
+  avatar.append(canvas);
+
+  const info = document.createElement("span");
+  info.className = "header-account-info";
+
+  const name = document.createElement("span");
+  name.className = "header-account-name";
+  name.textContent = "Игрок";
+
+  const uid = document.createElement("span");
+  uid.className = "header-account-uid";
+  uid.textContent = "UID —";
+
+  const arrow = document.createElement("span");
+  arrow.className = "header-account-arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "⌄";
+
+  info.append(name, uid);
+  button.replaceChildren(avatar, info, arrow);
+
+  // Тот же постоянный Стив, что используется в профиле.
+  const g = canvas.getContext("2d");
+
+  if (g) {
+    function block(color, x, y, width, height) {
+      g.fillStyle = color;
+      g.fillRect(x, y, width, height);
+    }
+
+    block("#b9835e", 0, 0, 8, 8);
+
+    block("#3d281b", 0, 0, 8, 2);
+    block("#3d281b", 0, 2, 1, 1);
+    block("#3d281b", 7, 2, 1, 1);
+
+    block("#ffffff", 1, 4, 2, 1);
+    block("#ffffff", 5, 4, 2, 1);
+    block("#5555aa", 2, 4, 1, 1);
+    block("#5555aa", 5, 4, 1, 1);
+
+    block("#a66f50", 3, 5, 2, 1);
+
+    block("#563727", 2, 6, 4, 2);
+    block("#a36b52", 3, 6, 2, 1);
+  }
+
+  let activeToken = null;
+  let requestNumber = 0;
+  let nextAttempt = 0;
+  let loading = false;
+  let loaded = false;
+
+  function storedAccount() {
+    if (localStorage.getItem("mv_token")) {
+      return {
+        token: localStorage.getItem("mv_token"),
+        nick: localStorage.getItem("mv_nick")
+      };
+    }
+
+    return {
+      token: sessionStorage.getItem("mv_token"),
+      nick: sessionStorage.getItem("mv_nick")
+    };
+  }
+
+  async function loadUid(currentToken) {
+    const request = ++requestNumber;
+    loading = true;
+
+    try {
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "apikey": apiKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ p_token: currentToken })
+      });
+
+      if (!response.ok) {
+        throw new Error("Ошибка загрузки");
+      }
+
+      const data = await response.json();
+
+      if (request !== requestNumber || currentToken !== activeToken) {
+        return;
+      }
+
+      if (!data || data.error || data.uid === null || data.uid === undefined) {
+        throw new Error("UID недоступен");
+      }
+
+      uid.textContent = "UID #" + String(data.uid).padStart(4, "0");
+      loaded = true;
+    } catch (_) {
+      if (request === requestNumber && currentToken === activeToken) {
+        uid.textContent = "UID недоступен";
+        nextAttempt = Date.now() + 30000;
+      }
+    } finally {
+      if (request === requestNumber) {
+        loading = false;
+      }
+    }
+  }
+
+  function updateHeader() {
+    const account = storedAccount();
+
+    if (account.token !== activeToken) {
+      activeToken = account.token;
+      requestNumber++;
+      loading = false;
+      loaded = false;
+      nextAttempt = 0;
+      uid.textContent = activeToken ? "UID —" : "";
+    }
+
+    const profileName = document.getElementById("profileNick");
+
+    name.textContent =
+      (profileName && profileName.textContent.trim()) ||
+      account.nick ||
+      "Игрок";
+
+    if (
+      activeToken &&
+      !loaded &&
+      !loading &&
+      Date.now() >= nextAttempt
+    ) {
+      loadUid(activeToken);
+    }
+  }
+
+  // При повторном открытии профиля получаем актуальный UID,
+  // например, если администратор изменил его.
+  button.addEventListener("click", () => {
+    loaded = false;
+    nextAttempt = 0;
+    updateHeader();
+  });
+
+  updateHeader();
+  setInterval(updateHeader, 1000);
+})();
+</script>
+<!-- MYVISUALS HEADER PROFILE END -->
 </body>
 </html>
