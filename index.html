@@ -1395,6 +1395,286 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+/* MYVISUALS PROFILE DESIGN START */
+
+dialog#modal {
+  width: min(510px, calc(100% - 24px));
+  max-height: min(850px, calc(100dvh - 24px));
+  border: 1px solid #a779ff42;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 100% 0, #7d46ba1c, transparent 38%),
+    #100d19;
+  box-shadow:
+    0 32px 100px #000c,
+    0 0 70px #7b42f626;
+  scrollbar-width: thin;
+  scrollbar-color: #60438d transparent;
+}
+
+#modal .modal-inner {
+  padding: 25px;
+}
+
+#modal .dhead {
+  margin-bottom: 20px;
+}
+
+#modal .dhead b {
+  font-size: 21px;
+  letter-spacing: -.03em;
+}
+
+#modal .dhead small {
+  margin-top: 1px;
+  color: #a69bb8;
+}
+
+#modal .close {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #ffffff08;
+}
+
+#modal .close:hover {
+  border-color: #ffffff30;
+  background: #ffffff14;
+}
+
+#modal .pcard {
+  padding: 22px;
+  border: 1px solid #c09dff38;
+  border-radius: 21px;
+  background:
+    radial-gradient(circle at 100% 0, #df66c83d, transparent 44%),
+    radial-gradient(circle at 0 0, #a56cff3d, transparent 46%),
+    linear-gradient(135deg, #2e2048, #1b1429 68%, #28182f);
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 14px 35px #0002;
+}
+
+#modal .pcard::after {
+  right: -45px;
+  bottom: -100px;
+  width: 190px;
+  height: 190px;
+  border-color: #ffffff0b;
+  box-shadow:
+    0 0 0 25px #ffffff04,
+    0 0 0 50px #ffffff03;
+}
+
+#modal .who {
+  gap: 15px;
+}
+
+#modal .avatar-frame {
+  padding: 3px;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #ae83ff, #db64b9);
+  box-shadow: 0 8px 25px #0005;
+}
+
+#modal .who canvas {
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+}
+
+#modal .who-info b {
+  font-size: 23px;
+  letter-spacing: -.035em;
+}
+
+#modal .who-info small {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 5px;
+  padding: 3px 9px;
+  overflow: hidden;
+  border: 1px solid #ffffff1c;
+  border-radius: 8px;
+  background: #ffffff0b;
+  color: #d9caeb;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modal .uid {
+  min-width: 0;
+  margin-top: 20px;
+  padding: 12px 14px;
+  border: 1px solid #ffffff18;
+  border-radius: 13px;
+  background: #0a07134d;
+}
+
+#modal .uid:hover {
+  border-color: #c7a9ff55;
+  background: #0a071378;
+}
+
+#modal .uid > span:first-child {
+  min-width: 0;
+}
+
+#modal .uid small {
+  color: #bdaece;
+  font-size: 11px;
+}
+
+#modal .uid b {
+  overflow: hidden;
+  color: #fff;
+  font-size: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modal .copy-label {
+  padding: 6px 9px;
+  border: 1px solid #ffffff18;
+  border-radius: 9px;
+  background: #ffffff0b;
+  color: #e4d8f1;
+  font-size: 11px;
+}
+
+#modal .profile-stats {
+  gap: 10px;
+  margin-top: 12px;
+}
+
+#modal .stat {
+  min-height: 74px;
+  padding: 13px 15px;
+  border: 1px solid #ffffff12;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #ffffff0a, #ffffff04);
+}
+
+#modal .stat small {
+  margin-bottom: 5px;
+  color: #a59ab5;
+  font-size: 11px;
+}
+
+#modal .stat b {
+  font-size: 14px;
+}
+
+#modal .stat b.pro {
+  color: #ffd27a;
+}
+
+#modal .rows {
+  margin: 12px 0 16px;
+  padding: 3px 15px;
+  border: 1px solid #ffffff10;
+  border-radius: 15px;
+  background: #ffffff04;
+}
+
+#modal .rows div {
+  align-items: center;
+  min-width: 0;
+  padding: 11px 0;
+  color: #a59bb5;
+}
+
+#modal .rows span {
+  min-width: 0;
+}
+
+#modal .rows b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #ede7f5;
+}
+
+#modal .profile-actions {
+  gap: 8px;
+}
+
+#modal .profile-actions > .btn {
+  min-height: 45px;
+  border-radius: 12px;
+}
+
+#modal #resetBtn {
+  border-color: #a779ff35;
+  background: #a779ff14;
+  color: #e6d9ff;
+}
+
+#modal #resetBtn:hover:not(:disabled) {
+  border-color: #b48aff80;
+  background: #a779ff24;
+}
+
+#modal #logoutBtn {
+  background: #ffffff08;
+  color: #d8d0e2;
+}
+
+#modal #deleteBtn {
+  border-color: #ff6f9825;
+  background: #d92d6209;
+  color: #f28ca7;
+}
+
+#modal #deleteBtn:hover:not(:disabled) {
+  border-color: #ff6f9860;
+  background: #d92d6218;
+}
+
+#modal .action-form {
+  padding: 14px;
+  border-radius: 14px;
+  background: #08060d88;
+}
+
+#modal .action-form input {
+  height: 46px;
+  font-size: 14px;
+}
+
+#modal .profile-actions .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 460px) {
+  #modal .modal-inner {
+    padding: 17px;
+  }
+
+  #modal .pcard {
+    padding: 17px;
+  }
+
+  #modal .who canvas {
+    width: 54px;
+    height: 54px;
+  }
+
+  #modal .who-info b {
+    font-size: 20px;
+  }
+
+  #modal .stat {
+    padding: 12px;
+  }
+
+  #modal .rows div {
+    gap: 8px;
+    font-size: 12px;
+  }
+}
+
+/* MYVISUALS PROFILE DESIGN END */
 </style>
 </head>
 
