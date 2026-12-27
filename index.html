@@ -1675,6 +1675,364 @@ dialog#modal {
 }
 
 /* MYVISUALS PROFILE DESIGN END */
+
+/* MYVISUALS NEW PROFILE START */
+
+dialog#modal {
+  width: min(500px, calc(100% - 24px));
+  max-height: min(850px, calc(100vh - 24px));
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid #a779ff42;
+  border-radius: 26px;
+  background: #100d19;
+  color: #f7f3ff;
+  box-shadow: 0 30px 90px #000b, 0 0 70px #7b42f633;
+}
+
+#modal .modal-inner {
+  padding: 24px;
+}
+
+#modal .dhead {
+  margin-bottom: 17px;
+}
+
+#modal .dhead b {
+  font-size: 20px;
+  letter-spacing: -.03em;
+}
+
+#modal .dhead small {
+  margin-top: 2px;
+  color: #a69cb8;
+}
+
+#modal .pcard {
+  position: relative;
+  padding: 22px;
+  overflow: hidden;
+  border: 1px solid #b794ff42;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 90% 0%, #d85db83d, transparent 45%),
+    radial-gradient(circle at 10% 0%, #9868f742, transparent 50%),
+    linear-gradient(135deg, #302047, #1e162d 72%, #29182f);
+  box-shadow: inset 0 1px #ffffff12;
+}
+
+#modal .pcard::after {
+  right: -65px;
+  bottom: -110px;
+  width: 190px;
+  height: 190px;
+  opacity: .6;
+}
+
+#modal .who {
+  gap: 15px;
+}
+
+#modal .avatar-frame {
+  flex: none;
+  padding: 3px;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #ad82ff, #e26db9);
+}
+
+#modal .who canvas {
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+  image-rendering: pixelated;
+}
+
+#modal .who-info {
+  min-width: 0;
+}
+
+#modal .who-info b {
+  overflow: hidden;
+  font-size: 23px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modal .who-info small {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 7px;
+  padding: 3px 9px;
+  overflow: hidden;
+  border: 1px solid #ffffff22;
+  border-radius: 8px;
+  background: #ffffff0d;
+  color: #e0d2ed;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modal .uid {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 18px;
+  padding: 10px 12px;
+  border: 1px solid #ffffff1a;
+  border-radius: 12px;
+  background: #08051055;
+  text-align: left;
+}
+
+#modal .uid:hover {
+  border-color: #c5a8ff70;
+  background: #08051088;
+}
+
+#modal .uid-caption {
+  flex: none;
+  color: #bba9d1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+#modal .uid b {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: 800 16px/1.2 ui-monospace, Consolas, monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modal .copy-label {
+  flex: none;
+  margin-left: auto;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #ffffff10;
+  color: #ded0ed;
+  font-size: 11px;
+}
+
+#modal .profile-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+#modal .stat {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  min-height: 78px;
+  padding: 13px;
+  border: 1px solid #ffffff10;
+  border-radius: 16px;
+  background: #ffffff07;
+}
+
+#modal .stat-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #a779ff20;
+  color: #c5a4ff;
+  font-size: 20px;
+  line-height: 1;
+}
+
+#modal .stat-sub .stat-icon {
+  background: #ffc66a1b;
+  color: #ffd27a;
+}
+
+#modal .stat-info {
+  min-width: 0;
+}
+
+#modal .stat small {
+  display: block;
+  margin: 0 0 3px;
+  color: #a89db7;
+  font-size: 11px;
+}
+
+#modal .stat b {
+  display: block;
+  overflow: hidden;
+  color: #f5efff;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modal .stat b.pro {
+  color: #ffd27a;
+}
+
+#modal .profile-section-title {
+  margin: 20px 2px 8px;
+  color: #a59ab4;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+#modal .rows {
+  margin: 0;
+  padding: 2px 14px;
+  border: 1px solid #ffffff0e;
+  border-radius: 15px;
+  background: #ffffff04;
+}
+
+#modal .rows div {
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  color: #aaa0b9;
+  font-size: 13px;
+}
+
+#modal .rows b {
+  min-width: 0;
+  color: #eee8f5;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+#modal .profile-actions {
+  display: grid;
+  gap: 8px;
+}
+
+#modal .profile-actions > .btn,
+#modal .profile-actions form .btn {
+  width: 100%;
+}
+
+#modal #resetBtn {
+  min-height: 44px;
+  border: 1px solid #a779ff42;
+  border-radius: 12px;
+  background: #a779ff18;
+  color: #e7d9ff;
+}
+
+#modal #resetBtn:hover:not(:disabled) {
+  border-color: #bd9aff88;
+  background: #a779ff29;
+  transform: translateY(-1px);
+}
+
+#modal .secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+#modal .secondary-actions .btn {
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+#modal #logoutBtn {
+  background: #ffffff08;
+  color: #d7cede;
+}
+
+#modal #deleteBtn {
+  border-color: #ff6f982e;
+  background: #d92d6209;
+  color: #f28ca7;
+}
+
+#modal #deleteBtn:hover {
+  border-color: #ff6f9860;
+  background: #d92d6218;
+}
+
+#modal .action-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid #ffffff12;
+  border-radius: 14px;
+  background: #08060d88;
+}
+
+#modal .action-form[hidden] {
+  display: none !important;
+}
+
+#modal .action-form input {
+  height: 46px;
+  font-size: 14px;
+}
+
+#modal .profile-msg:empty {
+  display: none;
+}
+
+@media (max-width: 460px) {
+  #modal .modal-inner {
+    padding: 17px;
+  }
+
+  #modal .pcard {
+    padding: 17px;
+  }
+
+  #modal .who canvas {
+    width: 54px;
+    height: 54px;
+  }
+
+  #modal .who-info b {
+    font-size: 20px;
+  }
+
+  #modal .stat {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  #modal .stat-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 17px;
+  }
+
+  #modal .stat b {
+    font-size: 13px;
+  }
+
+  #modal .rows div {
+    font-size: 12px;
+  }
+}
+
+/* MYVISUALS NEW PROFILE END */
+
 </style>
 </head>
 
@@ -1925,7 +2283,7 @@ dialog#modal {
   <div class="modal-inner">
     <div class="dhead">
       <div>
-        <b id="profileTitle">Профиль</b>
+        <b id="profileTitle">Мой профиль</b>
         <small>Твой аккаунт MyVisuals</small>
       </div>
 
@@ -1934,9 +2292,7 @@ dialog#modal {
         id="closeBtn"
         type="button"
         aria-label="Закрыть профиль"
-      >
-        ✕
-      </button>
+      >✕</button>
     </div>
 
     <div class="pcard">
@@ -1952,25 +2308,31 @@ dialog#modal {
       </div>
 
       <button class="uid" id="uidBtn" type="button" title="Скопировать UID">
-        <span>
-          <small>Твой UID</small>
-          <b id="profileUid">…</b>
-        </span>
+        <span class="uid-caption">UID</span>
+        <b id="profileUid">…</b>
         <span class="copy-label" id="uidHint">Скопировать</span>
       </button>
     </div>
 
     <div class="profile-stats">
-      <div class="stat">
-        <small>Подписка</small>
-        <b id="profileSub">Загрузка…</b>
+      <div class="stat stat-sub">
+        <span class="stat-icon" aria-hidden="true">✦</span>
+        <div class="stat-info">
+          <small>Подписка</small>
+          <b id="profileSub">Загрузка…</b>
+        </div>
       </div>
 
-      <div class="stat">
-        <small>Время в игре</small>
-        <b id="profilePlay">Загрузка…</b>
+      <div class="stat stat-play">
+        <span class="stat-icon" aria-hidden="true">◷</span>
+        <div class="stat-info">
+          <small>Время в игре</small>
+          <b id="profilePlay">Загрузка…</b>
+        </div>
       </div>
     </div>
+
+    <div class="profile-section-title">Об аккаунте</div>
 
     <div class="rows">
       <div>
@@ -1988,6 +2350,8 @@ dialog#modal {
         <b id="since">…</b>
       </div>
     </div>
+
+    <div class="profile-section-title">Управление</div>
 
     <div class="profile-actions">
       <button class="btn" id="resetBtn" type="button">
@@ -2028,13 +2392,15 @@ dialog#modal {
 
       <div class="msg profile-msg" id="passMsg" role="alert"></div>
 
-      <button class="btn" id="logoutBtn" type="button">
-        Выйти из аккаунта
-      </button>
+      <div class="secondary-actions">
+        <button class="btn" id="logoutBtn" type="button">
+          Выйти из аккаунта
+        </button>
 
-      <button class="btn danger" id="deleteBtn" type="button">
-        Удалить аккаунт
-      </button>
+        <button class="btn danger" id="deleteBtn" type="button">
+          Удалить аккаунт
+        </button>
+      </div>
 
       <form class="action-form delete-form" id="deleteForm" hidden>
         <p>
