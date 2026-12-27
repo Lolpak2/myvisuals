@@ -2186,6 +2186,29 @@ dialog#modal {
             </svg>
           </button>
 
+          
+          <div class="comparison-labels" aria-hidden="true">
+            <span>Без визуалов</span>
+            <span>С визуалами</span>
+          </div>
+
+          <div class="comparison-divider" aria-hidden="true">
+            <div class="comparison-handle">
+              <span>‹</span>
+              <span>›</span>
+            </div>
+          </div>
+
+          <input
+            class="comparison-range"
+            id="comparisonRange"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            aria-label="Сравнение: без визуалов слева, с визуалами справа"
+          >
+
           <div class="caption">
             <div>
               <small>Погрузись в атмосферу</small>
@@ -2494,32 +2517,37 @@ function follow(element, tilt) {
 }
 
 all(".card").forEach(card => follow(card, 0));
-follow($("visual"), 6);
+
 
 /* С визуалами / без */
+const comparison = $("visual");
+const comparisonRange = $("comparisonRange");
+const offImage = $("off");
 
-let missing = $("off").complete && !$("off").naturalWidth;
-
-$("off").onerror = () => {
-  missing = true;
-  $("off").hidden = true;
-};
-
-if (missing) {
-  $("off").hidden = true;
+function updateComparison() {
+  const value = Number(comparisonRange.value);
+  comparison.style.setProperty("--comparison", value + "%");
+  comparison.dataset.side = value > 50 ? "without" : "with";
+  comparisonRange.setAttribute(
+    "aria-valuetext",
+    "Без визуалов: " + value + "%, с визуалами: " + (100 - value) + "%"
+  );
 }
 
-all(".arrow").forEach(button => {
-  button.onclick = () => {
-    const plain = $("visual").classList.toggle("plain");
+function disableComparison() {
+  comparison.classList.add("comparison-unavailable");
+  comparisonRange.disabled = true;
+  comparisonRange.setAttribute("aria-label", "Изображение без визуалов недоступно");
+}
 
-    $("state").textContent = !plain
-      ? "С визуалами"
-      : missing
-        ? "Нет файла myvisuals-off.png"
-        : "Без визуалов";
-  };
-});
+comparisonRange.addEventListener("input", updateComparison);
+offImage.addEventListener("error", disableComparison);
+
+if (offImage.complete && !offImage.naturalWidth) {
+  disableComparison();
+}
+
+updateComparison();
 
 /* Запросы */
 
@@ -3420,5 +3448,227 @@ if (token) {
 })();
 </script>
 <!-- MYVISUALS HEADER PROFILE END -->
+<!-- MYVISUALS COMPARISON SLIDER START -->
+<style>
+  #visual {
+    --comparison: 50%;
+    touch-action: pan-y;
+  }
+
+  /* Старые стрелки и старая подпись больше не нужны. */
+  #visual .arrow,
+  #visual .state {
+    display: none;
+  }
+
+  /* Слева открывается изображение без визуалов. */
+  #visual .off,
+  #visual.plain .off {
+    clip-path: inset(0 calc(100% - var(--comparison)) 0 0);
+    transition: transform 1.2s var(--ease);
+  }
+
+  #visual .comparison-labels {
+    position: absolute;
+    z-index: 3;
+    top: 18px;
+    left: 18px;
+    right: 18px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  #visual .comparison-labels span {
+    padding: 6px 10px;
+    border: 1px solid #ffffff24;
+    border-radius: 9px;
+    background: #100e18aa;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.3;
+    backdrop-filter: blur(10px);
+  }
+
+  #visual .comparison-divider {
+    position: absolute;
+    z-index: 4;
+    top: 0;
+    bottom: 0;
+    left: var(--comparison);
+    width: 2px;
+    background: #ffffffd9;
+    box-shadow: 0 0 12px #0009;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  #visual .comparison-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #ffffff66;
+    border-radius: 50%;
+    background: #171222d9;
+    color: #fff;
+    box-shadow: 0 4px 18px #0007;
+    transform: translate(-50%, -50%);
+    backdrop-filter: blur(10px);
+  }
+
+  #visual .comparison-handle span {
+    font-family: Arial, sans-serif;
+    font-size: 23px;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  #visual .comparison-range {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  #visual:focus-within .comparison-handle {
+    outline: 2px solid #d2baff;
+    outline-offset: 3px;
+  }
+
+  #visual .caption {
+    pointer-events: none;
+  }
+
+  #visual.comparison-unavailable .comparison-divider,
+  #visual.comparison-unavailable .comparison-range {
+    display: none;
+  }
+
+  #visual.comparison-unavailable .comparison-labels span:first-child {
+    visibility: hidden;
+  }
+
+  #visual.comparison-unavailable .off {
+    display: none;
+  }
+
+  @media (max-width: 460px) {
+    #visual .comparison-labels {
+      top: 12px;
+      left: 12px;
+      right: 12px;
+    }
+
+    #visual .comparison-labels span {
+      padding: 5px 8px;
+      font-size: 10px;
+    }
+
+    #visual .comparison-handle {
+      width: 38px;
+      height: 38px;
+    }
+  }
+
+/* MYVISUALS COMPARISON FIX START */
+
+/* Картинки не двигаются и не увеличиваются при наведении. */
+#visual .world,
+#visual:hover .world {
+  transform: none;
+}
+
+/* Показываем только подпись преобладающей стороны. */
+#visual[data-side="with"] .comparison-labels span:first-child {
+  visibility: hidden;
+}
+
+#visual[data-side="without"] .comparison-labels span:last-child {
+  visibility: hidden;
+}
+
+/* Если вторая картинка недоступна, остаётся подпись "С визуалами". */
+#visual.comparison-unavailable .comparison-labels span:first-child {
+  visibility: hidden;
+}
+
+#visual.comparison-unavailable .comparison-labels span:last-child {
+  visibility: visible;
+}
+
+/* MYVISUALS COMPARISON FIX END */
+
+/* MYVISUALS MINIMAL COMPARISON START */
+
+/* Убираем подписи, оставляем только сравнение. */
+#visual .comparison-labels {
+  display: none;
+}
+
+/* Изображения остаются на месте при наведении. */
+#visual .world,
+#visual:hover .world {
+  transform: none;
+}
+
+/* Тонкая разделительная линия. */
+#visual .comparison-divider {
+  width: 2px;
+  background: rgba(255, 255, 255, .85);
+  box-shadow: 0 0 8px rgba(0, 0, 0, .35);
+}
+
+/* Аккуратная ручка. */
+#visual .comparison-handle {
+  width: 40px;
+  height: 40px;
+  gap: 4px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  background: rgba(18, 14, 27, .82);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+  backdrop-filter: blur(10px);
+  transition: background .2s, border-color .2s;
+}
+
+#visual:hover .comparison-handle {
+  border-color: rgba(255, 255, 255, .8);
+  background: rgba(31, 23, 45, .92);
+}
+
+#visual .comparison-handle span {
+  color: #fff;
+  font-size: 20px;
+}
+
+/* Подсветка только при управлении с клавиатуры. */
+#visual:focus-within .comparison-handle {
+  outline: 2px solid #d2baff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 460px) {
+  #visual .comparison-handle {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* MYVISUALS MINIMAL COMPARISON END */
+</style>
+<!-- MYVISUALS COMPARISON SLIDER END -->
 </body>
 </html>
